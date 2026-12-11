@@ -71,8 +71,14 @@ class CommandManager {
             const supportGuildId = this.client.config.bot.support_server.id;
             if (!supportGuildId)
                 return this.client.logger.warn('[COMMAND] No support server configured, skipping owner command registration.');
-            await rest.put(discord_js_1.default.Routes.applicationGuildCommands(applicationId, supportGuildId), { body: this.commands.filter((command) => command.owner).map((command) => command.data.toJSON()) });
-            this.client.logger.success('[COMMAND] Successfully registered owner commands in the support server.');
+            try {
+                await rest.put(discord_js_1.default.Routes.applicationGuildCommands(applicationId, supportGuildId), { body: this.commands.filter((command) => command.owner).map((command) => command.data.toJSON()) });
+                this.client.logger.success('[COMMAND] Successfully registered owner commands in the support server.');
+            }
+            catch (error) {
+                const hint = error instanceof discord_js_1.default.DiscordAPIError && error.code === 50001 ? ' The bot is not in that server or was invited without the applications.commands scope; add it there or change bot.support_server.id in config.yml.' : '';
+                this.client.logger.warn(`[COMMAND] Couldn't register owner commands in support server ${supportGuildId}: ${error}.${hint}`);
+            }
         };
         this.load = async (directory) => {
             const loadCommands = (await this.loadCommands(directory, (file) => file.endsWith('.js') || file.endsWith('.ts')));

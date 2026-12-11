@@ -54,8 +54,22 @@ class SpotifyManager {
                 return newTokens;
             }
             catch (error) {
+                const body = error.response?.data;
+                if (typeof body === 'object' && body?.error === 'invalid_grant') {
+                    await this.clearTokens(userId);
+                    this.client.logger.warn(`Spotify login for user ${userId} can't be refreshed (${formatSpotifyError(error)}); cleared it so they can link again with /login.`);
+                    return null;
+                }
                 this.client.logger.error(`Failed to refresh token: ${formatSpotifyError(error)}`);
                 return null;
+            }
+        };
+        this.clearTokens = async (userId) => {
+            try {
+                await account_user_1.default.updateOne({ userId, 'accounts.type': 'spotify' }, { $unset: { 'accounts.$.token': '' } });
+            }
+            catch (error) {
+                this.client.logger.error(`Error clearing Spotify tokens: ${error}`);
             }
         };
         this.exchangeCodeForTokens = async (code) => {

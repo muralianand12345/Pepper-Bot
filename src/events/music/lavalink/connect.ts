@@ -4,6 +4,7 @@ import { promises as fs } from 'fs';
 import magmastream from 'magmastream';
 
 import { BotEvent } from '../../../types';
+import { watchRedis } from '../../../core/music/redis';
 
 const loadLavalinkEvents = async (client: discord.Client, eventsPath: string): Promise<void> => {
 	try {
@@ -37,6 +38,7 @@ const event: BotEvent = {
 			if (!client.user) throw new Error('[LAVALINK] Client user is not defined');
 			if (!client.config.music.enabled) return client.logger.info('[LAVALINK] Music functionality is disabled');
 			client.manager.init({ clientId: client.user.id });
+			watchRedis(client);
 			await loadLavalinkEvents(client, path.join(__dirname, 'lavalink_events'));
 			client.logger.info('[LAVALINK] Successfully initialized and loaded all events');
 		} catch (error) {

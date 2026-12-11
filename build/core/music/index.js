@@ -38,6 +38,7 @@ const radio_1 = require("./radio");
 const autoplay_1 = require("./autoplay");
 __exportStar(require("./func"), exports);
 __exportStar(require("./patches"), exports);
+__exportStar(require("./redis"), exports);
 __exportStar(require("./failure_guard"), exports);
 __exportStar(require("./stream_refresh"), exports);
 __exportStar(require("./repo"), exports);

@@ -2,7 +2,6 @@
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RadioDB = void 0;
 const pepper_1 = __importDefault(require("../../../pepper"));
@@ -11,7 +10,6 @@ const radio_guild_1 = __importDefault(require("../../../events/database/schema/r
 class RadioDB {
 }
 exports.RadioDB = RadioDB;
-_a = RadioDB;
 RadioDB.buildEntry = (station, requester, now) => ({
     stationId: station.id,
     name: station.name,
@@ -45,15 +43,15 @@ RadioDB.touch = async (model, filter, station, requester) => {
     if (updated.matchedCount > 0)
         return;
     await model.updateOne(filter, { $inc: { total_sessions: 1 }, $setOnInsert: { total_listen_ms: 0 } }, { upsert: true });
-    await model.updateOne({ ...filter, 'stations.stationId': { $ne: station.id } }, { $push: { stations: _a.buildEntry(station, requester, now) } });
+    await model.updateOne({ ...filter, 'stations.stationId': { $ne: station.id } }, { $push: { stations: RadioDB.buildEntry(station, requester, now) } });
 };
 RadioDB.startSession = async (guildId, requester, station) => {
     try {
         const tasks = [];
         if (guildId)
-            tasks.push(_a.touch(radio_guild_1.default, { guildId }, station, requester));
+            tasks.push(RadioDB.touch(radio_guild_1.default, { guildId }, station, requester));
         if (requester?.id)
-            tasks.push(_a.touch(radio_user_1.default, { userId: requester.id }, station, requester));
+            tasks.push(RadioDB.touch(radio_user_1.default, { userId: requester.id }, station, requester));
         await Promise.all(tasks);
     }
     catch (error) {
@@ -85,8 +83,8 @@ RadioDB.bumpCounter = async (guildId, stationId, field) => {
         pepper_1.default.logger?.warn(`[RADIO_DB] Failed to bump ${field} for station ${stationId}: ${error}`);
     }
 };
-RadioDB.recordReconnect = async (guildId, stationId) => _a.bumpCounter(guildId, stationId, 'reconnect_count');
-RadioDB.recordFailure = async (guildId, stationId) => _a.bumpCounter(guildId, stationId, 'failure_count');
+RadioDB.recordReconnect = async (guildId, stationId) => RadioDB.bumpCounter(guildId, stationId, 'reconnect_count');
+RadioDB.recordFailure = async (guildId, stationId) => RadioDB.bumpCounter(guildId, stationId, 'failure_count');
 RadioDB.toTop = (entries, limit) => [...entries]
     .sort((a, b) => (b.total_duration_ms || 0) - (a.total_duration_ms || 0) || (b.played_number || 0) - (a.played_number || 0))
     .slice(0, limit)
@@ -124,7 +122,7 @@ RadioDB.getGuildSummary = async (guildId) => {
         const doc = await radio_guild_1.default.findOne({ guildId }).lean();
         if (!doc?.stations?.length)
             return null;
-        return _a.summarize(doc.stations, doc.total_listen_ms || 0, doc.total_sessions || 0);
+        return RadioDB.summarize(doc.stations, doc.total_listen_ms || 0, doc.total_sessions || 0);
     }
     catch (error) {
         pepper_1.default.logger?.warn(`[RADIO_DB] Failed to summarize guild ${guildId}: ${error}`);
@@ -136,7 +134,7 @@ RadioDB.getUserSummary = async (userId) => {
         const doc = await radio_user_1.default.findOne({ userId }).lean();
         if (!doc?.stations?.length)
             return null;
-        return _a.summarize(doc.stations, doc.total_listen_ms || 0, doc.total_sessions || 0);
+        return RadioDB.summarize(doc.stations, doc.total_listen_ms || 0, doc.total_sessions || 0);
     }
     catch (error) {
         pepper_1.default.logger?.warn(`[RADIO_DB] Failed to summarize user ${userId}: ${error}`);
@@ -178,7 +176,7 @@ RadioDB.getGlobalSummary = async () => {
 RadioDB.getGuildTopStations = async (guildId, limit = 10) => {
     try {
         const doc = await radio_guild_1.default.findOne({ guildId }).lean();
-        return doc?.stations?.length ? _a.toTop(doc.stations, limit) : [];
+        return doc?.stations?.length ? RadioDB.toTop(doc.stations, limit) : [];
     }
     catch (error) {
         pepper_1.default.logger?.warn(`[RADIO_DB] Failed to read top stations for guild ${guildId}: ${error}`);
@@ -188,7 +186,7 @@ RadioDB.getGuildTopStations = async (guildId, limit = 10) => {
 RadioDB.getUserTopStations = async (userId, limit = 10) => {
     try {
         const doc = await radio_user_1.default.findOne({ userId }).lean();
-        return doc?.stations?.length ? _a.toTop(doc.stations, limit) : [];
+        return doc?.stations?.length ? RadioDB.toTop(doc.stations, limit) : [];
     }
     catch (error) {
         pepper_1.default.logger?.warn(`[RADIO_DB] Failed to read top stations for user ${userId}: ${error}`);
