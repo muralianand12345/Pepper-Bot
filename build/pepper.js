@@ -13,12 +13,9 @@ const logger_1 = require("./utils/logger");
 const config_1 = require("./utils/config");
 const configManager = config_1.ConfigManager.getInstance();
 const initializeManager = (config, client) => {
+    const redisConfig = configManager.getRedisConfig();
     return new magmastream_1.Manager({
-        stateStorage: {
-            type: magmastream_1.StateStorageType.Redis,
-            redisConfig: configManager.getRedisConfig(),
-            deleteDestroyedPlayers: true,
-        },
+        stateStorage: redisConfig ? { type: magmastream_1.StateStorageType.Redis, redisConfig, deleteDestroyedPlayers: true } : { type: magmastream_1.StateStorageType.Memory, deleteDestroyedPlayers: true },
         enablePriorityMode: true,
         playNextOnEnd: true,
         autoPlaySearchPlatforms: [magmastream_1.AutoPlayPlatform.Spotify, magmastream_1.AutoPlayPlatform.SoundCloud],

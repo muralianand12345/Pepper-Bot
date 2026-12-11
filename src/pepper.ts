@@ -12,12 +12,9 @@ import { ConfigManager, loadConfig } from './utils/config';
 const configManager = ConfigManager.getInstance();
 
 const initializeManager = (config: IConfig, client: discord.Client) => {
+	const redisConfig = configManager.getRedisConfig();
 	return new Manager({
-		stateStorage: {
-			type: StateStorageType.Redis,
-			redisConfig: configManager.getRedisConfig(),
-			deleteDestroyedPlayers: true,
-		},
+		stateStorage: redisConfig ? { type: StateStorageType.Redis, redisConfig, deleteDestroyedPlayers: true } : { type: StateStorageType.Memory, deleteDestroyedPlayers: true },
 		enablePriorityMode: true,
 		playNextOnEnd: true,
 		autoPlaySearchPlatforms: [AutoPlayPlatform.Spotify, AutoPlayPlatform.SoundCloud],

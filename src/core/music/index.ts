@@ -20,6 +20,7 @@ import { autoplayInsertOffset, disableSmartAutoplay, enableSmartAutoplay, isSmar
 
 export * from './func';
 export * from './patches';
+export * from './redis';
 export * from './failure_guard';
 export * from './stream_refresh';
 export * from './repo';

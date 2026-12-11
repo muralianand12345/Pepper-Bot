@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const path_1 = __importDefault(require("path"));
 const discord_js_1 = __importDefault(require("discord.js"));
 const fs_1 = require("fs");
+const redis_1 = require("../../../core/music/redis");
 const loadLavalinkEvents = async (client, eventsPath) => {
     try {
         const eventFiles = (await fs_1.promises.readdir(eventsPath)).filter((file) => file.endsWith('.js') || file.endsWith('.ts'));
@@ -40,6 +41,7 @@ const event = {
             if (!client.config.music.enabled)
                 return client.logger.info('[LAVALINK] Music functionality is disabled');
             client.manager.init({ clientId: client.user.id });
+            (0, redis_1.watchRedis)(client);
             await loadLavalinkEvents(client, path_1.default.join(__dirname, 'lavalink_events'));
             client.logger.info('[LAVALINK] Successfully initialized and loaded all events');
         }
